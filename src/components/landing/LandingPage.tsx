@@ -48,66 +48,6 @@ interface LandingPageProps {
   onLangChange?: (lang: LandingLang) => void;
 }
 
-interface Testimonial {
-  id: string;
-  quote: string;
-  author: string;
-  context: string;
-  rating: number;
-  avatarUrl: string;
-}
-
-const PROOF_AVATAR_COLORS = ['b6e3f4', 'c0aede', 'd1f4d1', 'ffd5dc', 'ffdfbf'] as const;
-
-/** Local SVG avatar — no third-party request (DiceBear was ~1 MB + LCP delay). */
-function proofAvatarUrl(seed: string, label: string): string {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
-  }
-  const bg = PROOF_AVATAR_COLORS[hash % PROOF_AVATAR_COLORS.length];
-  const initial = (label.trim().charAt(0) || '?').toUpperCase();
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#${bg}"/><text x="40" y="44" text-anchor="middle" dominant-baseline="middle" font-family="Inter,system-ui,sans-serif" font-size="34" font-weight="700" fill="#0f2418">${initial}</text></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-const PROOF_ITEMS: {
-  id: string;
-  quote: LandingCopyKey;
-  author: LandingCopyKey;
-  role: LandingCopyKey;
-}[] = [
-  { id: '1', quote: 'lpProof1Quote', author: 'lpProof1Author', role: 'lpProof1Role' },
-  { id: '2', quote: 'lpProof2Quote', author: 'lpProof2Author', role: 'lpProof2Role' },
-  { id: '3', quote: 'lpProof3Quote', author: 'lpProof3Author', role: 'lpProof3Role' },
-  { id: '4', quote: 'lpProof4Quote', author: 'lpProof4Author', role: 'lpProof4Role' },
-  { id: '5', quote: 'lpProof5Quote', author: 'lpProof5Author', role: 'lpProof5Role' },
-  { id: '6', quote: 'lpProof6Quote', author: 'lpProof6Author', role: 'lpProof6Role' },
-  { id: '7', quote: 'lpProof7Quote', author: 'lpProof7Author', role: 'lpProof7Role' },
-  { id: '8', quote: 'lpProof8Quote', author: 'lpProof8Author', role: 'lpProof8Role' },
-  { id: '9', quote: 'lpProof9Quote', author: 'lpProof9Author', role: 'lpProof9Role' },
-  { id: '10', quote: 'lpProof10Quote', author: 'lpProof10Author', role: 'lpProof10Role' },
-  { id: '11', quote: 'lpProof11Quote', author: 'lpProof11Author', role: 'lpProof11Role' },
-];
-
-function ProofStars({ rating }: { rating: number }) {
-  return (
-    <p className="lp-proof-stars" aria-label={`${rating} / 5`}>
-      {Array.from({ length: 5 }, (_, i) => (
-        <span
-          key={i}
-          className={`lp-proof-star${i < rating ? ' is-on' : ''}`}
-          style={{ ['--star-i' as string]: String(i) }}
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M12 2.4l2.86 6.42 7 .62-5.32 4.66 1.62 6.9L12 17.7 5.84 21l1.62-6.9L2.14 9.44l7-.62L12 2.4z" />
-          </svg>
-        </span>
-      ))}
-    </p>
-  );
-}
 const STEPS: {
   num: string;
   title: LandingCopyKey;
@@ -199,18 +139,6 @@ export function LandingPage({
   const locale: Locale = lang;
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('monthly');
   const { ref: heroCtaRef, outOfView: heroCtaHidden } = useOutOfView<HTMLDivElement>();
-
-  const testimonials: Testimonial[] = PROOF_ITEMS.map((item) => {
-    const author = lt(item.author, lang);
-    return {
-      id: item.id,
-      quote: lt(item.quote, lang),
-      author,
-      context: lt(item.role, lang),
-      rating: 5,
-      avatarUrl: proofAvatarUrl(`${item.id}-${author}`, author),
-    };
-  });
 
   // The guest app shell locks html/body scrolling for the in-app screens.
   // The landing needs the document to scroll, so flag it only while mounted.
@@ -412,45 +340,6 @@ export function LandingPage({
               {lt('lpHeroCta', locale)}
             </button>
             {ctaNote}
-          </div>
-        </Section>
-
-        {/* ---------- SOCIAL PROOF (i18n — follows selected landing language) ---------- */}
-        <Section className="lp-section--proof" labelledBy="lp-proof-title">
-          <header className="lp-section-head">
-            <h2 id="lp-proof-title">{lt('lpProofTitle', locale)}</h2>
-          </header>
-          <div
-            className="lp-proof-marquee"
-            style={{ ['--lp-proof-n' as string]: String(testimonials.length) }}
-          >
-            <div key={lang} className="lp-proof-track">
-              {[0, 1].map((copy) => (
-                <ul key={copy} className="lp-proof-strip" aria-hidden={copy > 0}>
-                  {testimonials.map((item) => (
-                    <li key={`${item.id}-${copy}`} className="lp-proof-card">
-                      <ProofStars rating={item.rating} />
-                      <blockquote>{item.quote}</blockquote>
-                      <p className="lp-proof-author">
-                        <img
-                          className="lp-proof-avatar"
-                          src={item.avatarUrl}
-                          alt={item.author}
-                          width={40}
-                          height={40}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                        <span>
-                          <strong>{item.author}</strong>
-                          <span>{item.context}</span>
-                        </span>
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              ))}
-            </div>
           </div>
         </Section>
 
